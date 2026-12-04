@@ -5,6 +5,7 @@
 mod close;
 pub mod demo;
 mod diagnostics;
+mod fix_confirm;
 mod help;
 pub mod icons;
 mod input;
@@ -24,9 +25,10 @@ pub mod zoom;
 
 pub use close::{HAS_TRAY, on_close};
 pub use diagnostics::{clean_name, diagnostics};
+pub use fix_confirm::browser_name;
 pub use input::on_key;
 pub use shell::view;
 pub use state::*;
 pub use status::{duration_text, short_status, status_text};
-pub use tick::{bring_forward, poll};
+pub use tick::{bring_forward, poll, request_fix};
 pub use welcome::wanted as welcome_wanted;

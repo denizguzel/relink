@@ -52,7 +52,10 @@ pub(super) struct Updates {
     schedule: Schedule,
     running: Option<Receiver<Answer>>,
     /// The release the check found, for "update and restart".
-    found: Option<update::Available>,
+    pub(super) found: Option<update::Available>,
+    /// The version a quiet install was already tried for (once per run: a
+    /// failure falls back to the button in Settings, never to a retry loop).
+    pub(super) tried: Option<String>,
     /// A check was asked for by hand: it ignores the setting, and whoever sees
     /// its answer first (the check's thread, or this loop) reports "up to
     /// date" or a failure to the window, exactly once (`swap(false)`).
@@ -65,6 +68,7 @@ impl Updates {
             schedule: Schedule::new(now),
             running: None,
             found: None,
+            tried: None,
             manual: Arc::new(AtomicBool::new(false)),
         }
     }
@@ -133,8 +137,17 @@ impl Monitor {
 
     fn found_update(&mut self, found: update::Available) {
         // The same release again (the 12-hour check, "Check now"): the row in
-        // Settings is enough, no second notification.
-        if self.updates.found.as_ref().map(|f| &f.version) == Some(&found.version) {
+        // Settings is enough, no second notification. One that installs by
+        // itself needs none at all: only the activity log says so.
+        let quiet = found.download.is_some() && self.cfg.lock().unwrap().check_updates;
+        let seen = self.updates.found.as_ref().map(|f| &f.version) == Some(&found.version);
+        if quiet || seen {
+            if !seen {
+                self.event(
+                    t!("ev_update_available", version = found.version),
+                    Level::Info,
+                );
+            }
             self.updates.found = Some(found.clone());
             self.handle.update(move |s, _| s.update = Some(found));
             return;
@@ -152,8 +165,10 @@ impl Monitor {
     }
 
     /// Downloads and installs the release found earlier, then quits so the new
-    /// version (already started, waiting for this process) takes over.
-    pub(super) fn install_update(&self) {
+    /// version (already started, waiting for this process) takes over. `quiet`:
+    /// nobody was watching, so the new version starts in the tray, unless the
+    /// window was opened while the download ran.
+    pub(super) fn install_update(&self, quiet: bool) {
         let Some(download) = self.updates.found.as_ref().and_then(|f| f.download.clone()) else {
             return;
         };
@@ -161,10 +176,38 @@ impl Monitor {
         self.handle
             .update(|s, _| s.update_stage = update::Stage::Installing);
         let handle = self.handle.clone();
-        std::thread::spawn(move || match update::install(&download) {
-            Ok(()) => handle.update(|_, tx| tx.quit()),
-            Err(error) => handle.update(move |s, _| s.update_stage = update::Stage::Failed(error)),
+        let log = self.log.clone();
+        std::thread::spawn(move || {
+            let shown = handle.clone();
+            let args = move || {
+                if quiet && !shown.is_visible() {
+                    vec![crate::platform::HIDDEN_ARG]
+                } else {
+                    Vec::new()
+                }
+            };
+            install_and_quit(&download, args, &handle, &log)
         });
+    }
+}
+
+/// The install thread: quit for the new version, or say why it failed.
+fn install_and_quit(
+    download: &update::Download,
+    args: impl FnOnce() -> Vec<&'static str>,
+    handle: &rune::AppHandle<crate::ui::Ui>,
+    log: &super::log::Log,
+) {
+    match update::install(download, args) {
+        Ok(()) => handle.update(|_, tx| tx.quit()),
+        Err(error) => {
+            let text = t!("update_failed", error = error);
+            log.event(&text, Level::Warn);
+            handle.update(move |s, _| {
+                s.push_event(text, Level::Warn);
+                s.update_stage = update::Stage::Failed(error);
+            });
+        }
     }
 }
 

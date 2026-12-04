@@ -1,5 +1,6 @@
 //! Keeping Re-Link current from the project's GitHub Releases: ask whether a
-//! newer release exists, and install it in place when the user agrees.
+//! newer release exists, and install it in place (by itself while the window is
+//! closed, or when the user presses the button).
 //! Downloads are checked against the release's `SHA256SUMS`, and only files
 //! of this repository's releases are ever fetched or opened.
 

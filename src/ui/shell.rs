@@ -3,7 +3,7 @@
 use rune::{Cx, El, col, row};
 use rune_kit::Dialog;
 
-use super::{Page, Ui, help, pages, sidebar::sidebar, theme, welcome, zoom};
+use super::{Page, Ui, fix_confirm, help, pages, sidebar::sidebar, theme, welcome, zoom};
 use crate::platform::{TitleBar, match_title_bar};
 use crate::t;
 
@@ -72,5 +72,6 @@ pub fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
         .on_close(|s: &mut Ui| s.help_open = false)
         .child(help::body(s, k))
         .build(k, &mut layers);
+    fix_confirm::dialog(s, k, &mut layers);
     rune_kit::root(zoom::wrap(body, s.window_size, s.cfg.zoom_percent), layers)
 }

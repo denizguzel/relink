@@ -110,9 +110,7 @@ impl TrayHost {
             rune::TrayEvent::Activate { .. } => crate::ui::bring_forward(&handle),
             rune::TrayEvent::Menu(id) => match id.as_str() {
                 "open" => crate::ui::bring_forward(&handle),
-                "fix" => {
-                    let _ = cmd.send(Cmd::FixNow);
-                }
+                "fix" => crate::ui::request_fix(&handle),
                 "check" => {
                     let _ = cmd.send(Cmd::CheckNow);
                 }

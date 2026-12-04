@@ -16,8 +16,9 @@ use crate::t;
 pub enum Cmd {
     CheckNow,
     FixNow,
-    /// End Firefox and start it again (its sockets live in its main process).
-    RestartFirefox,
+    /// "Fix now", confirmed: also end Firefox and start it again (its sockets
+    /// live in its main process, so nothing else clears them).
+    FixWithFirefox,
     /// Settings changed: reread the shared config.
     Reload,
     /// Mute notifications and automatic fixes for this many seconds.
@@ -164,6 +165,8 @@ pub struct Ui {
     pub advanced_open: bool,
     /// Whether the in-app help sheet is open.
     pub help_open: bool,
+    /// Whether the "Fix now" confirmation (Firefox will restart) is open.
+    pub fix_confirm: bool,
     /// Unix time of the last "copy diagnostics" press (0 = never), for the button's feedback.
     pub copied_at: u64,
     /// Unix time of the last press on the sidebar's version (0 = never), for

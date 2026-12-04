@@ -65,9 +65,11 @@ From the [latest release](https://github.com/denizguzel/relink/releases/latest):
 | `relink-<version>-windows-x64-portable.zip` | Windows without installing; settings stay beside the program. |
 | `relink-<version>-linux-x86_64.tar.gz` | Linux (Ubuntu 20.04 or newer), with the root helper and `install-linux.sh`. |
 
-Re-Link checks for new releases and offers **Update and restart**, which downloads
-the file, verifies its checksum and replaces the running program. The check can be
-turned off in Settings. Every release ships `SHA256SUMS` and build provenance
+Re-Link keeps itself up to date: when a new release appears it downloads the
+file, verifies its checksum and replaces the running program in the background,
+while the window is closed, then restarts in the tray. With the window open it
+waits, and Settings offers **Update and restart**. **Update automatically** in
+Settings turns this off. Every release ships `SHA256SUMS` and build provenance
 attestations. Windows SmartScreen may warn the first time you run an unsigned
 download; in-app updates are not affected.
 

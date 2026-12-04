@@ -37,7 +37,8 @@ pub struct Config {
     pub zoom_percent: u32,
     /// The one-time "still running in the tray" notice has been shown.
     pub tray_notice_shown: bool,
-    /// Ask GitHub now and then whether a newer release exists.
+    /// Ask GitHub now and then whether a newer release exists, and install
+    /// it by itself while the window is closed.
     pub check_updates: bool,
     /// When the VPN dropped while the session was locked, at unlock: "notify"
     /// (a notification that opens FortiClient), "open" (open it at once) or "off".

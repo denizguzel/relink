@@ -43,6 +43,23 @@ fn conn(local: Ipv4Addr, remote: [u8; 4]) -> Conn {
     }
 }
 
+/// Firefox instead of Chrome, beside Edge: a fix that restarts Firefox too.
+fn chrome_to_firefox(u: &mut Ui) {
+    if let Some(p) = u.published.as_mut() {
+        p.helper = false;
+        for (c, _, _) in p.report.conns.iter_mut() {
+            if c.process == "chrome.exe" {
+                c.process = "firefox.exe".into();
+            }
+        }
+        for st in p.report.stuck.iter_mut() {
+            if st.conn.process == "chrome.exe" {
+                st.conn.process = "firefox.exe".into();
+            }
+        }
+    }
+}
+
 /// The user just pressed "Check now" and the check came back.
 fn checked_now(u: &mut Ui) {
     u.check_pressed_at = u.now;
@@ -226,6 +243,18 @@ pub const SCENES: &[Scene] = &[
                 st.conn.process = "firefox.exe".into();
             }
         }
+    }),
+    ("fix-confirm", |u| {
+        tr();
+        publish(u, true, false, true);
+        chrome_to_firefox(u);
+        u.fix_confirm = true;
+    }),
+    ("fix-confirm-en", |u| {
+        crate::i18n::apply("en");
+        publish(u, true, false, true);
+        chrome_to_firefox(u);
+        u.fix_confirm = true;
     }),
     ("missing", |u| {
         tr();

@@ -4,7 +4,7 @@ use super::demo::SCENES;
 use super::{Level, MAX_EVENTS, Ui, diagnostics, short_status, status_text};
 use crate::diagnose::Status;
 
-fn scene(name: &str) -> Ui {
+pub(super) fn scene(name: &str) -> Ui {
     let mut ui = Ui::default();
     (SCENES
         .iter()

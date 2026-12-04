@@ -53,15 +53,20 @@ Every file also has a build provenance attestation:
 
 ## How installed copies update
 
-Re-Link asks the GitHub API for the latest release at start-up (after 30
-seconds) and every 12 hours (setting "Check for updates"). A newer, non-draft,
-non-pre-release version shows a banner; **Update and restart** downloads the
-bare program for the platform, checks it against `SHA256SUMS`, renames the running
-file to `.old`, puts the new one in its place and starts it. The new process waits for
-the old one to exit and then deletes the `.old` file. At every start an installed copy also
-brings the version in Windows' "Installed apps" up to date (the per-user
-uninstall entry under HKCU), since the swap replaces only the executable. If the folder is not writable or
-a step fails, the banner offers the release page instead.
+Re-Link asks the GitHub API for the latest release at start-up and every 12
+hours (setting "Update automatically"). A newer, non-draft, non-pre-release
+version is installed by itself, quietly: once the window is closed (in the tray)
+and nothing is pending (no scheduled fix, the VPN's routes settled), Re-Link
+downloads the bare program for the platform, checks it against `SHA256SUMS`,
+renames the running file to `.old`, puts the new one in its place and starts it
+with `--hidden`, so it comes back in the tray. The new process waits for the old
+one to exit and then deletes the `.old` file. No notification; the activity log
+records it. While the window stays open, Settings offers **Update and restart**,
+which does the same and reopens the window. At every start an installed copy
+also brings the version in Windows' "Installed apps" up to date (the per-user
+uninstall entry under HKCU), since the swap replaces only the executable. If the
+folder is not writable or a step fails, the quiet install is not retried for that
+version in that run, and Settings offers the release page instead.
 
 - The updater only fetches files of this repository's releases over HTTPS.
 - The Linux root helper is never replaced by the updater (it is root-owned on

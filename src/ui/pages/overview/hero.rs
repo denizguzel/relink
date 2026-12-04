@@ -8,7 +8,7 @@ use crate::diagnose::Status;
 use crate::t;
 use crate::ui::icons;
 use crate::ui::parts::{HERO_TITLE, status_color};
-use crate::ui::{Cmd, Ui, status_text};
+use crate::ui::{Ui, status_text};
 
 fn detail(status: Option<Status>) -> String {
     match status {
@@ -39,14 +39,17 @@ fn needs_fix(status: Option<Status>) -> bool {
     matches!(status, Some(Status::Stuck | Status::MissingRoute))
 }
 
-/// Fixing restarts the browser's network service. It is offered only when
+/// Fixing restarts every stuck browser's network service, and Firefox itself
+/// (after a confirmation) when it is one of them. It is offered only when
 /// something is actually stuck: restarting it on a healthy window would be a
 /// surprise, not a fix.
 fn fix_button(cx: &Ctx) -> El {
     Button::new(t!("fix_now"))
         .icon(&icons::WRENCH)
         .variant(ButtonVariant::Contrast)
-        .on_press(|s: &mut Ui| s.send(Cmd::FixNow))
+        .on_press(|s: &mut Ui| {
+            s.request_fix();
+        })
         .build(cx.k)
         .key("fix")
 }
@@ -69,8 +72,7 @@ fn progress(cx: &Ctx) -> Option<El> {
     Some(el().key("progress").w_full().pt(4.0).child(bar))
 }
 
-/// Nothing to fix or check while the VPN is down; nothing to fix while it
-/// connects or when only Firefox is stuck (Re-Link cannot close its sockets).
+/// Nothing to fix or check while the VPN is down, or to fix while it connects.
 fn actions(cx: &Ctx) -> Option<El> {
     if cx.status == Some(Status::VpnDown) {
         return connect_vpn(cx);
@@ -85,7 +87,7 @@ fn actions(cx: &Ctx) -> Option<El> {
         return Some(r.child(super::check::button(cx)));
     }
     let mut r = row().key("actions").gap(8.0).pt(4.0);
-    if needs_fix(cx.status) && !cx.unfixable() {
+    if needs_fix(cx.status) {
         r = r.child(fix_button(cx));
     }
     Some(

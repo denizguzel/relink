@@ -22,9 +22,14 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     path.with_file_name(name)
 }
 
-/// Downloads, verifies and swaps in the update, then starts it. The caller
-/// quits right after, and the new process waits for that.
-pub fn install(download: &Download) -> Result<(), String> {
+/// Downloads, verifies and swaps in the update, then starts it with the
+/// arguments `args` gives once the download is done (`--hidden` for an update
+/// the user is not watching). The caller quits right after, and the new
+/// process waits for that.
+pub fn install(
+    download: &Download,
+    args: impl FnOnce() -> Vec<&'static str>,
+) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| format!("own path: {e}"))?;
     let new = with_suffix(&exe, ".new");
     let result = fetch_verified(download, &new)
@@ -36,6 +41,7 @@ pub fn install(download: &Download) -> Result<(), String> {
     Command::new(&exe)
         .arg(WAIT_ARG)
         .arg(std::process::id().to_string())
+        .args(args())
         .spawn()
         .map_err(|e| format!("starting the new version: {e}"))?;
     Ok(())

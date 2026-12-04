@@ -131,6 +131,17 @@ pub fn bring_forward(handle: &rune::AppHandle<Ui>) {
     handle.focus();
 }
 
+/// "Fix now" from outside the window (tray menu, notification): fixes at
+/// once, or shows the window with the confirmation when Firefox would restart.
+pub fn request_fix(handle: &rune::AppHandle<Ui>) {
+    let shown = handle.clone();
+    handle.update(move |s, _| {
+        if s.request_fix() {
+            bring_forward(&shown);
+        }
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

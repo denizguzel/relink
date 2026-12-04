@@ -63,8 +63,9 @@ fn prepare_files(paths: &Paths, cfg: &Config, cfg_err: &Option<String>, log: &Lo
 /// Runs the app until the user quits.
 /// `updated`: started by the in-app update, which the activity log says.
 pub fn run(paths: Paths, cfg: Config, cfg_err: Option<String>, hidden: bool, updated: bool) {
-    // A start at login stays in the tray unless the user asked for the window.
-    let hidden = hidden && cfg.start_hidden;
+    // A start at login stays in the tray unless the user asked for the window;
+    // a quiet update (started with --hidden) always does, as the old one was.
+    let hidden = hidden && (cfg.start_hidden || updated);
     // A second launch brings the running window forward and exits.
     if !rune::single_instance(APP_ID) {
         return;
@@ -137,14 +138,11 @@ pub fn run(paths: Paths, cfg: Config, cfg_err: Option<String>, hidden: bool, upd
         (None, _) => app,
     };
 
-    let (click_handle, click_cmd) = (handle.clone(), cmd_tx.clone());
+    let click_handle = handle.clone();
     platform::on_notification_click(move |action| match action {
         // FortiClient is what the user wants then, not Re-Link's window.
         "connect-vpn" if platform::open_vpn_client() => {}
-        "fix" => {
-            let _ = click_cmd.send(Cmd::FixNow);
-            ui::bring_forward(&click_handle);
-        }
+        "fix" => ui::request_fix(&click_handle),
         _ => ui::bring_forward(&click_handle),
     });
 

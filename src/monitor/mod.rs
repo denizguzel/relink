@@ -12,6 +12,7 @@ mod notify;
 mod pace;
 mod pause;
 mod probe;
+mod quiet_update;
 mod session;
 mod settle;
 mod unlock;
@@ -137,14 +138,13 @@ impl Monitor {
             match rx.recv_timeout(due.saturating_duration_since(Instant::now())) {
                 Ok(Cmd::CheckNow) | Err(RecvTimeoutError::Timeout) => {}
                 Ok(Cmd::FixNow) => {
-                    let action = self.engine.user_fix(self.mono());
-                    self.act(action);
+                    self.user_fix(false);
                     due = Instant::now() + Duration::from_secs(3); // let Chromium bring the service back
                     continue;
                 }
-                Ok(Cmd::RestartFirefox) => {
-                    self.restart_firefox();
-                    due = Instant::now() + Duration::from_secs(10); // let it reconnect first
+                Ok(Cmd::FixWithFirefox) => {
+                    self.user_fix(true);
+                    due = Instant::now() + Duration::from_secs(10); // let Firefox reconnect first
                     continue;
                 }
                 Ok(Cmd::Pause(secs)) => {
@@ -158,7 +158,7 @@ impl Monitor {
                     continue;
                 }
                 Ok(Cmd::InstallUpdate) => {
-                    self.install_update();
+                    self.install_update(false);
                     continue;
                 }
                 Ok(Cmd::CheckUpdates) => {
@@ -176,6 +176,7 @@ impl Monitor {
             self.reload_if_edited();
             self.maybe_check_updates();
             self.check();
+            self.maybe_update_quietly();
             let cfg = self.cfg.lock().unwrap().clone();
             let mut wait = match self.engine.next_deadline() {
                 Some(t) => cfg

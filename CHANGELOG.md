@@ -4,6 +4,29 @@ What changed in each Re-Link release, newest first. Each section is also that
 release's notes on GitHub: the release workflow publishes it, and
 `scripts/release.sh` refuses to tag a version that has none.
 
+## 0.9.0 — 2026-12-04
+
+### New
+
+- **One fix for every browser.** **Fix now** fixes Chrome, Edge and Firefox in
+  one go. Chromium-based browsers get a fresh network service and keep their
+  tabs; when Firefox is stuck too, Re-Link first asks, since Firefox has to be
+  closed and opened again: the question lists what comes back (windows, tabs,
+  most sign-ins) and what does not (private windows, unsent forms, unsaved text,
+  uploads and downloads in progress). The tray menu and the notification's
+  **Fix now** ask the same way. Automatic fixes never restart Firefox. The
+  separate Firefox warning card is gone.
+- **Updates install themselves.** A new release is downloaded, checked against
+  its checksums and installed in the background while the Re-Link window is
+  closed; Re-Link restarts in the tray and the activity log says so. With the
+  window open it waits, and **Update and restart** in Settings still works. The
+  setting is now called **Update automatically**.
+
+### Notes
+
+- This version still arrives through **Update and restart**; quiet updates
+  start with the next one.
+
 ## 0.8.1 — 2026-11-24
 
 ### Fixes

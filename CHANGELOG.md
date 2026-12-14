@@ -4,6 +4,16 @@ What changed in each Re-Link release, newest first. Each section is also that
 release's notes on GitHub: the release workflow publishes it, and
 `scripts/release.sh` refuses to tag a version that has none.
 
+## 0.10.0 — 2026-12-14
+
+### Changes
+
+- **No more VPN session time or session-end warning.** The Overview card with
+  how long the VPN has been connected, the connected time in the tray tooltip
+  and the warning before the VPN session ends are gone, together with the
+  setting for it. Re-Link no longer keeps a history of VPN sessions; the old
+  entries in its settings and state files are simply ignored.
+
 ## 0.9.0 — 2026-12-04
 
 ### New

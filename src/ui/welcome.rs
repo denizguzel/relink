@@ -111,7 +111,6 @@ fn choices(s: &Ui, k: &Kit) -> Vec<El> {
         ),
     ];
     // After the notifications: what they are about.
-    rows.insert(3, controls::session_row("welcome-session", s, k));
     if let Some(unlock) = controls::unlock_row("welcome-unlock", s, k) {
         rows.insert(3, unlock);
     }

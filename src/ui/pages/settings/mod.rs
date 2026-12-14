@@ -159,7 +159,6 @@ pub fn settings(s: &Ui, k: &Kit) -> El {
     ];
     // Before the update row: the VPN choices sit with the notifications.
     let at = behavior.len() - 1;
-    behavior.insert(at, controls::session_row("session-warning", s, k));
     if let Some(unlock) = controls::unlock_row("vpn-after-unlock", s, k) {
         behavior.insert(at, unlock);
     }

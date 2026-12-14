@@ -1,6 +1,5 @@
-//! The VPN beyond its routes: whether it carries traffic, how long it has been
-//! up (and when the session will likely end), and what happened to it while
-//! the user was away. The decisions live in `probe`, `session` and `unlock`;
+//! The VPN beyond its routes: whether it carries traffic, and what happened to
+//! it while the user was away. The decisions live in `probe` and `unlock`;
 //! this is where the monitor acts on them.
 
 use std::sync::mpsc::TryRecvError;
@@ -8,7 +7,6 @@ use std::sync::mpsc::TryRecvError;
 use super::Monitor;
 use super::notify::notify;
 use super::probe::{self, Change};
-use super::session::{self, Seen};
 use super::unlock::{self, UnlockMode};
 use crate::config::{self, Config};
 use crate::diagnose::Report;
@@ -23,7 +21,6 @@ impl Monitor {
         let woke = unlock::slept(self.last_check_unix, now, cfg.interval());
         self.last_check_unix = Some(now);
         self.probe_tunnel(report, cfg);
-        self.follow_session(report, woke, now, cfg);
         let locked = crate::platform::session_locked();
         if self.unlock.observe(locked, woke, report.vpn.is_some()) {
             self.vpn_lost_while_away(&cfg.vpn_after_unlock);
@@ -71,44 +68,6 @@ impl Monitor {
             },
             Some(if client { "connect-vpn" } else { "open" }),
         );
-    }
-
-    /// Records the session's start and end, and warns before its likely end.
-    fn follow_session(&mut self, report: &Report, woke: bool, now: u64, cfg: &Config) {
-        let seen = Seen {
-            vpn_up: report.vpn.is_some(),
-            now,
-            watched: self.session_watched && !woke,
-        };
-        self.session_watched = true;
-        let st = &mut self.state;
-        if session::follow(
-            &mut st.vpn_up_since,
-            &mut st.vpn_seen_at,
-            &mut st.vpn_sessions,
-            seen,
-        ) && let Err(e) = st.save(&self.paths.state)
-        {
-            self.log.line(&format!("save state: {e}"));
-        }
-        let since = self.state.vpn_up_since;
-        let limit = session::limit(&self.state.vpn_sessions);
-        if cfg.session_warning
-            && since.is_some()
-            && self.session_warned != since
-            && session::warn_due(since, limit, now)
-        {
-            self.session_warned = since;
-            let hours = limit.unwrap_or(0).div_ceil(1800) as f64 / 2.0;
-            let hours = format!("{hours}");
-            self.event(t!("ev_session_ending", hours = hours.clone()), Level::Info);
-            notify(
-                "session",
-                &t!("notify_session_title"),
-                &t!("notify_session_body", hours = hours),
-                None,
-            );
-        }
     }
 
     /// The user is back (unlocked, or the computer woke) and the VPN, up

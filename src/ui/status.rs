@@ -18,16 +18,6 @@ pub fn status_text(status: Option<Status>, report: Option<&Report>) -> String {
     }
 }
 
-/// "2 h 10 min", or "25 min" under an hour.
-pub fn duration_text(secs: u64) -> String {
-    let (h, m) = (secs / 3600, secs % 3600 / 60);
-    if h == 0 {
-        t!("duration_m", m = m)
-    } else {
-        t!("duration_hm", h = h, m = m)
-    }
-}
-
 /// Like [`status_text`], but short enough for the tray tooltip (128
 /// characters) and the sidebar footer.
 pub fn short_status(report: Option<&Report>) -> String {

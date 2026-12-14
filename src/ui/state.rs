@@ -124,10 +124,6 @@ pub struct Published {
     pub checked_at: u64,
     /// Whether the Linux root helper is installed and allowed.
     pub helper: bool,
-    /// When the current VPN session started (Unix seconds).
-    pub vpn_since: Option<u64>,
-    /// After how long VPN sessions have been ending, once learned (seconds).
-    pub session_limit: Option<u64>,
 }
 
 pub const MAX_EVENTS: usize = 300;

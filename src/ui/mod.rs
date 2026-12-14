@@ -29,6 +29,6 @@ pub use fix_confirm::browser_name;
 pub use input::on_key;
 pub use shell::view;
 pub use state::*;
-pub use status::{duration_text, short_status, status_text};
+pub use status::{short_status, status_text};
 pub use tick::{bring_forward, poll, request_fix};
 pub use welcome::wanted as welcome_wanted;

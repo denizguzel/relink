@@ -12,7 +12,7 @@ closing the browser.
 
 ## Screenshots
 
-<p align="center"><img src="assets/screenshots/overview.png" alt="Overview: two stuck browser connections, the browser, VPN and company path, how long the VPN has been up, the counters and recent activity" width="880"></p>
+<p align="center"><img src="assets/screenshots/overview.png" alt="Overview: two stuck browser connections, the browser, VPN and company path, the counters and recent activity" width="880"></p>
 
 <p align="center">
 <img src="assets/screenshots/connections.png" alt="Browser connections marked Problem, On VPN or Internet" width="435">
@@ -20,7 +20,7 @@ closing the browser.
 </p>
 
 <p align="center">
-<img src="assets/screenshots/settings.png" alt="Settings: automatic fix, start and close behaviour, check interval, notifications, after lock or sleep, the session warning and updates" width="435">
+<img src="assets/screenshots/settings.png" alt="Settings: automatic fix, start and close behaviour, check interval, notifications, after lock or sleep and updates" width="435">
 <img src="assets/screenshots/activity.png" alt="Activity log grouped by day" width="435">
 </p>
 
@@ -91,8 +91,8 @@ portable zip keeps it beside the program. It is created on first run with every
 option, and edits apply without a restart. The window covers the common ones: fix
 automatically, start with Windows, check interval, notifications, what to do when
 the VPN dropped while the computer was locked or asleep (a notification, or on
-Windows FortiClient opened at once), the warning before the VPN session ends,
-language, theme, watched hosts and the company domains found in your bookmarks.
+Windows FortiClient opened at once), language, theme, watched hosts and the
+company domains found in your bookmarks.
 `checkTunnel: false` turns off the traffic check.
 
 ## Linux

@@ -46,9 +46,6 @@ pub struct Config {
     /// Try a few company addresses now and then to notice a VPN that looks
     /// connected but carries no traffic.
     pub check_tunnel: bool,
-    /// Warn shortly before the VPN session is likely to end, once Re-Link has
-    /// learned that sessions end after a fixed time.
-    pub session_warning: bool,
     /// How often the network state is checked.
     pub interval_seconds: u64,
     /// Executable names whose connections are inspected.
@@ -79,7 +76,6 @@ impl Default for Config {
             check_updates: true,
             vpn_after_unlock: "notify".into(),
             check_tunnel: true,
-            session_warning: true,
             interval_seconds: 15,
             browsers: default_browsers(),
             hosts: vec![],
@@ -226,13 +222,6 @@ pub struct State {
     /// Host -> last time (Unix seconds) one of its addresses routed through
     /// the VPN.
     pub vpn_hosts: BTreeMap<String, u64>,
-    /// When the current VPN session started (Unix seconds), while it is up.
-    pub vpn_up_since: Option<u64>,
-    /// The last time Re-Link saw the VPN up (Unix seconds), refreshed every few
-    /// minutes; tells a short restart from a night with the computer off.
-    pub vpn_seen_at: Option<u64>,
-    /// How long the latest VPN sessions lasted, in seconds, oldest first.
-    pub vpn_sessions: Vec<u64>,
 }
 
 impl State {

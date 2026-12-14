@@ -91,7 +91,6 @@ pub fn body(s: &Ui, k: &Kit) -> El {
                             tip(&icons::BELL, t!("help_notify"), k),
                             tip(&icons::ZAP_OFF, t!("help_tunnel"), k),
                             tip(&icons::LOCK_OPEN, t!("help_away"), k),
-                            tip(&icons::CLOCK, t!("help_session"), k),
                         ],
                     )
                     .mt(14.0),

@@ -130,8 +130,6 @@ impl Monitor {
             learned: self.state.vpn_hosts.len(),
             checked_at: config::now_unix(),
             helper,
-            vpn_since: self.state.vpn_up_since,
-            session_limit: super::session::limit(&self.state.vpn_sessions),
         };
         self.handle
             .update(move |s, _| s.published = Some(published));

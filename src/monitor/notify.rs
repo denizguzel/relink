@@ -11,8 +11,8 @@ static NOTIFY_LEVEL: Mutex<String> = Mutex::new(String::new());
 static PAUSED: AtomicBool = AtomicBool::new(false);
 
 /// Whether a notification of `kind` passes the level: "off" shows none,
-/// "problems" only stuck connections, missing routes, a lost or dead VPN and
-/// the session warning, anything else all.
+/// "problems" only stuck connections, missing routes and a lost or dead VPN,
+/// anything else all.
 /// While paused nothing is shown.
 fn allowed(level: &str, kind: &str, paused: bool) -> bool {
     if paused {
@@ -20,7 +20,7 @@ fn allowed(level: &str, kind: &str, paused: bool) -> bool {
     }
     match level {
         "off" => false,
-        "problems" => matches!(kind, "stuck" | "missing" | "vpn" | "session"),
+        "problems" => matches!(kind, "stuck" | "missing" | "vpn"),
         _ => true,
     }
 }
@@ -67,7 +67,7 @@ mod tests {
     fn levels_filter_notification_kinds() {
         assert!(allowed("all", "fixed", false) && allowed("all", "route", false));
         assert!(allowed("problems", "stuck", false) && allowed("problems", "missing", false));
-        assert!(allowed("problems", "vpn", false) && allowed("problems", "session", false));
+        assert!(allowed("problems", "vpn", false));
         assert!(!allowed("problems", "fixed", false) && !allowed("problems", "route", false));
         assert!(!allowed("off", "stuck", false));
     }

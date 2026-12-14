@@ -123,23 +123,6 @@ pub fn unlock_row(key: &str, s: &Ui, k: &Kit) -> Option<El> {
     ))
 }
 
-/// The "warn before the session ends" row (Settings and the welcome card).
-pub fn session_row(key: &str, s: &Ui, k: &Kit) -> El {
-    let switch = Switch::new(s.cfg.session_warning)
-        .label(t!("session_warning"))
-        .hide_label()
-        .on_toggle(|s: &mut Ui| s.change(|c| c.session_warning = !c.session_warning))
-        .build(k);
-    setting_row(
-        key,
-        k,
-        &icons::CLOCK,
-        t!("session_warning"),
-        Some(t!("session_warning_desc")),
-        switch,
-    )
-}
-
 pub fn startup(s: &Ui, k: &Kit) -> El {
     Switch::new(s.startup)
         .label(t!("startup"))

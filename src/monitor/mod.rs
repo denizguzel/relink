@@ -13,7 +13,6 @@ mod pace;
 mod pause;
 mod probe;
 mod quiet_update;
-mod session;
 mod settle;
 mod unlock;
 mod updates;
@@ -73,10 +72,6 @@ pub struct Monitor {
     gate: gate::Schedule,
     /// The gate round in flight, if any.
     gate_rx: Option<std::sync::mpsc::Receiver<Vec<(String, crate::gate::Answer)>>>,
-    /// A check ran before this one, so a session's end is seen when it happens.
-    session_watched: bool,
-    /// The session start already warned about.
-    session_warned: Option<u64>,
 }
 
 impl Monitor {
@@ -115,8 +110,6 @@ impl Monitor {
             probe_rx: None,
             gate: gate::Schedule::default(),
             gate_rx: None,
-            session_watched: false,
-            session_warned: None,
         }
     }
 
@@ -253,11 +246,6 @@ impl Monitor {
         if let Some(tray) = &self.tray {
             let paused = self.pause.active(Instant::now());
             let mut tooltip = format!("Re-Link — {}", short_status(self.last_report.as_ref()));
-            let up = self.last_report.as_ref().is_some_and(|r| r.vpn.is_some());
-            if let Some(since) = self.state.vpn_up_since.filter(|_| up) {
-                let d = crate::ui::duration_text(config::now_unix().saturating_sub(since));
-                tooltip.push_str(&format!(" · {}", t!("vpn_up_for", duration = d)));
-            }
             if paused {
                 tooltip.push_str(&format!(" · {}", t!("paused_short")));
             }

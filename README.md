@@ -127,5 +127,5 @@ Needs `rustup target add x86_64-pc-windows-msvc`, `cargo-xwin`, `cargo-zigbuild`
 `clang` and `lld`. Texts live in `locales/app/{en,tr}.json`. Architecture in
 [AGENTS.md](AGENTS.md), releases in [RELEASING.md](RELEASING.md).
 
-Icons are [Lucide](https://lucide.dev) (ISC); see
+[MIT](LICENSE). Icons are [Lucide](https://lucide.dev) (ISC); see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

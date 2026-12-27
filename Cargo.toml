@@ -3,6 +3,7 @@ name = "relink"
 version = "0.10.0"
 edition = "2024"
 description = "Keeps browser connections on the FortiClient VPN split tunnel"
+license = "MIT"
 publish = false
 default-run = "relink"
 

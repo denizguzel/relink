@@ -55,6 +55,15 @@ windows-sys = { version = "0.61", features = [
   "Wdk_System_Threading",
 ] }
 
+# Backtraces keep file and line numbers in the project's own code. What a debugger shows and
+# the dependencies' debug info are left out: they make most of `target`.
+# CARGO_PROFILE_DEV_DEBUG=full brings the project's back for a debugging session.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 strip = true
 lto = "thin"
